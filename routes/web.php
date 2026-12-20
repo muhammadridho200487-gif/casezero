@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\EvidenceController;
 use App\Http\Controllers\Admin\ClueController;
 use App\Http\Controllers\Admin\HintController;
 use App\Http\Controllers\Admin\MotiveOptionController;
+use App\Http\Controllers\Admin\SolutionController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -47,6 +48,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::resource('hints', HintController::class);
 
         Route::resource('motive-options', MotiveOptionController::class);
+
+        Route::resource('solutions', SolutionController::class);
     });
 
 // Area khusus Detective
