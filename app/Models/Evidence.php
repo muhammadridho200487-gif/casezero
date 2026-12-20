@@ -40,4 +40,19 @@ class Evidence extends Model
     {
         return $this->hasMany(Evidence::class, 'requires_evidence_id');
     }
+
+    public function discoveries(): HasMany
+    {
+        return $this->hasMany(InvestigationDiscovery::class, 'evidence_id');
+    }
+
+    public function submissionSelections(): HasMany
+    {
+        return $this->hasMany(SubmissionEvidence::class, 'evidence_id');
+    }
+
+    public function solutionMappings(): HasMany
+    {
+        return $this->hasMany(SolutionEvidence::class, 'evidence_id');
+    }
 }

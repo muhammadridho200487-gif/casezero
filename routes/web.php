@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\GenreController;
 use App\Http\Controllers\Admin\CaseController;
 use App\Http\Controllers\Admin\CharacterController;
+use App\Http\Controllers\Admin\EvidenceController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -35,6 +36,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::resource('cases', CaseController::class);
 
         Route::resource('characters', CharacterController::class);
+
+        Route::resource('evidences', EvidenceController::class);
     });
 
 // Area khusus Detective
