@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CaseController;
 use App\Http\Controllers\Admin\CharacterController;
 use App\Http\Controllers\Admin\EvidenceController;
 use App\Http\Controllers\Admin\ClueController;
+use App\Http\Controllers\Admin\HintController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -41,6 +42,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::resource('evidences', EvidenceController::class);
 
         Route::resource('clues', ClueController::class);
+
+        Route::resource('hints', HintController::class);
     });
 
 // Area khusus Detective
