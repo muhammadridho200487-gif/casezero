@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\GenreController;
+use App\Http\Controllers\Admin\CaseController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -24,6 +27,12 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/dashboard', function () {
             return view('dashboard');
         })->name('dashboard');
+
+        // CRUD Genre
+        Route::resource('genres', GenreController::class);
+
+        // CRUD Case
+        Route::resource('cases', CaseController::class);
     });
 
 // Area khusus Detective
