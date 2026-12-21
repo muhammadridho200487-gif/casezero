@@ -46,14 +46,16 @@ class CaseController extends Controller
             'chronology' => ['nullable', 'string'],
             'difficulty' => ['required', Rule::in(['easy', 'medium', 'hard'])],
             'cover_image' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', Rule::in(['draft', 'published'])],
         ]);
+
+        // Semua kasus baru harus dimulai sebagai draft.
+        $validated['status'] = 'draft';
 
         CaseFile::create($validated);
 
         return redirect()
             ->route('admin.cases.index')
-            ->with('success', 'Case berhasil ditambahkan.');
+            ->with('success', 'Case berhasil ditambahkan dengan status draft.');
     }
 
     public function show(CaseFile $case)
@@ -102,11 +104,92 @@ class CaseController extends Controller
             'status' => ['required', Rule::in(['draft', 'published'])],
         ]);
 
+        // Periksa seluruh persyaratan sebelum publikasi.
+        if ($validated['status'] === 'published') {
+            $issues = $this->publicationIssues($case);
+
+            if (!empty($issues)) {
+                return back()
+                    ->withInput()
+                    ->with(
+                        'error',
+                        'Case belum dapat dipublikasikan: ' .
+                        implode(' ', $issues)
+                    );
+            }
+        }
+
         $case->update($validated);
 
         return redirect()
             ->route('admin.cases.index')
             ->with('success', 'Case berhasil diperbarui.');
+    }
+
+    /**
+     * Memeriksa kelengkapan konten sebelum kasus dipublikasikan.
+     */
+    private function publicationIssues(CaseFile $case): array
+    {
+        $case->refresh();
+
+        $issues = [];
+
+        if ($case->characters()->count() < 3) {
+            $issues[] = 'Minimal harus memiliki 3 karakter/suspek.';
+        }
+
+        if ($case->evidences()->count() < 5) {
+            $issues[] = 'Minimal harus memiliki 5 evidence.';
+        }
+
+        if ($case->motiveOptions()->count() < 3) {
+            $issues[] = 'Minimal harus memiliki 3 pilihan motif.';
+        }
+
+        if ($case->hints()->count() < 1) {
+            $issues[] = 'Minimal harus memiliki 1 hint.';
+        }
+
+        $solution = $case->solution()
+            ->with(['culprit', 'correctMotive'])
+            ->withCount('evidences')
+            ->first();
+
+        if (!$solution) {
+            $issues[] = 'Solution kasus belum tersedia.';
+            return $issues;
+        }
+
+        if (
+            !$solution->culprit ||
+            $solution->culprit->case_id != $case->id
+        ) {
+            $issues[] = 'Pelaku dalam Solution belum valid.';
+        }
+
+        if (
+            !$solution->correctMotive ||
+            $solution->correctMotive->case_id != $case->id
+        ) {
+            $issues[] = 'Motif benar dalam Solution belum valid.';
+        }
+
+        if (empty(trim($solution->explanation ?? ''))) {
+            $issues[] = 'Penjelasan Solution belum diisi.';
+        }
+
+        $validKeyEvidenceCount = $solution->evidences()
+            ->whereHas('evidence', function ($query) use ($case) {
+                $query->where('case_id', $case->id);
+            })
+            ->count();
+
+        if ($validKeyEvidenceCount < 1) {
+            $issues[] = 'Solution minimal harus memiliki 1 bukti kunci.';
+        }
+
+        return $issues;
     }
 
     public function destroy(CaseFile $case)

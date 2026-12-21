@@ -10,6 +10,10 @@ use App\Http\Controllers\Admin\ClueController;
 use App\Http\Controllers\Admin\HintController;
 use App\Http\Controllers\Admin\MotiveOptionController;
 use App\Http\Controllers\Admin\SolutionController;
+use App\Http\Controllers\Detective\CaseController as DetectiveCaseController;
+use App\Http\Controllers\Detective\InvestigationController;
+use App\Http\Controllers\Detective\ConclusionController;
+use App\Http\Controllers\Detective\InvestigationResultController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -60,6 +64,56 @@ Route::middleware(['auth', 'verified', 'role:detective'])
         Route::get('/dashboard', function () {
             return view('dashboard');
         })->name('dashboard');
+
+        // Case Selection
+        Route::get('/cases', [DetectiveCaseController::class, 'index'])
+            ->name('cases.index');
+
+        Route::get('/cases/{caseFile}', [DetectiveCaseController::class, 'show'])
+            ->name('cases.show');
+
+        // Start / Resume Investigation
+        Route::post('/cases/{caseFile}/start', [InvestigationController::class, 'start'])
+            ->name('cases.start');
+
+        // Investigation History
+Route::get('/investigations', [InvestigationController::class, 'index'])
+    ->name('investigations.index');
+
+        // Investigation Detail
+Route::get('/investigations/{investigation}', [InvestigationController::class, 'show'])
+    ->name('investigations.show');
+
+        Route::post(
+            '/investigations/{investigation}/evidences/{evidence}/discover',
+            [InvestigationController::class, 'discoverEvidence']
+        )->name('investigations.evidences.discover');
+
+        Route::post(
+            '/investigations/{investigation}/clues/{clue}/discover',
+            [InvestigationController::class, 'discoverClue']
+        )->name('investigations.clues.discover');
+
+
+        Route::post(
+            '/investigations/{investigation}/hints/{hint}/unlock',
+            [InvestigationController::class, 'unlockHint']
+        )->name('investigations.hints.unlock');
+
+        Route::get(
+    '/investigations/{investigation}/conclusion',
+    [ConclusionController::class, 'create']
+)->name('investigations.conclusion.create');
+
+Route::post(
+    '/investigations/{investigation}/conclusion',
+    [ConclusionController::class, 'store']
+)->name('investigations.conclusion.store');
+
+Route::get(
+    '/investigations/{investigation}/result',
+    [InvestigationResultController::class, 'show']
+)->name('investigations.result');
     });
 
 // Pengaturan profil
