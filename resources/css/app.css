@@ -1,3 +1,128 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ==============================
+   CASEZERO — DESIGN SYSTEM
+   ============================== */
+
+:root {
+    --cz-bg: #0b111b;
+    --cz-surface: #111b29;
+    --cz-surface-light: #1b2839;
+    --cz-border: #29374a;
+
+    --cz-gold: #c6a76a;
+    --cz-gold-hover: #dfc38b;
+
+    --cz-text: #e8edf4;
+    --cz-text-muted: #94a3b8;
+
+    --cz-success: #4ade80;
+    --cz-danger: #f87171;
+
+    --cz-radius: 12px;
+}
+
+/* Global typography */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Figtree', sans-serif;
+}
+
+/* CaseZero background */
+
+.cz-app {
+    min-height: 100vh;
+    background-color: var(--cz-bg);
+    color: var(--cz-text);
+}
+
+/* Main content */
+
+.cz-content {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Surface */
+
+.cz-surface {
+    background-color: var(--cz-surface);
+    border: 1px solid var(--cz-border);
+    border-radius: var(--cz-radius);
+}
+
+/* Typography */
+
+.cz-heading {
+    color: var(--cz-text);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.cz-muted {
+    color: var(--cz-text-muted);
+}
+
+.cz-accent {
+    color: var(--cz-gold);
+}
+
+.cz-eyebrow {
+    color: var(--cz-gold);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+/* Primary button */
+
+.cz-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--cz-gold);
+    color: #0b111b;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.cz-btn-primary:hover {
+    background-color: var(--cz-gold-hover);
+}
+
+/* Secondary button */
+
+.cz-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--cz-surface-light);
+    color: var(--cz-text);
+    border: 1px solid var(--cz-border);
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.cz-btn-secondary:hover {
+    background-color: var(--cz-border);
+}
+
+/* Accessible focus */
+
+.cz-btn-primary:focus-visible,
+.cz-btn-secondary:focus-visible {
+    outline: 2px solid var(--cz-gold);
+    outline-offset: 3px;
+}

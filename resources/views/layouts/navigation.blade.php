@@ -1,189 +1,113 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false }"
+     class="shrink-0 border-b border-[#29374A] bg-[#111B29]
+            lg:w-[260px] lg:border-b-0 lg:border-r">
 
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
+    {{-- Mobile Topbar --}}
+    <div class="flex items-center justify-between p-4 lg:hidden">
+        <a href="{{ route('dashboard') }}"
+           class="font-semibold tracking-[0.2em] text-[#C6A76A]">
+            CASEZERO
+        </a>
 
-            <div class="flex">
+        <button type="button"
+                @click="open = !open"
+                :aria-expanded="open"
+                aria-controls="sidebar-menu"
+                class="rounded border border-[#29374A] px-3 py-2 text-sm text-[#E8EDF4]">
+            <span x-text="open ? 'Tutup' : 'Menu'"></span>
+        </button>
+    </div>
 
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo
-                            class="block h-9 w-auto fill-current text-gray-800"
-                        />
-                    </a>
+    {{-- Sidebar --}}
+    <div id="sidebar-menu"
+         :class="open ? 'block' : 'hidden'"
+         class="lg:sticky lg:top-0 lg:flex lg:h-screen
+                lg:flex-col lg:overflow-y-auto">
+
+        {{-- Brand --}}
+        <div class="hidden border-b border-[#29374A] px-6 py-6 lg:block">
+            <a href="{{ route('dashboard') }}">
+                <div class="text-xl font-semibold tracking-[0.22em] text-[#C6A76A]">
+                    CASEZERO
                 </div>
+                <div class="mt-1 text-[10px] uppercase tracking-[0.18em] text-[#94A3B8]">
+                    Investigation Archive
+                </div>
+            </a>
+        </div>
 
-                <!-- Desktop Navigation -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+        {{-- Navigation --}}
+        <div class="space-y-1 px-3 py-5">
+            <div class="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94A3B8]">
+                {{ auth()->user()->role }} Workspace
+            </div>
 
-                    <x-nav-link
-                        :href="route('dashboard')"
-                        :active="request()->routeIs('dashboard', 'detective.dashboard', 'admin.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+            @php
+                $menu = [
+                    ['label' => 'Dashboard', 'route' => 'dashboard',
+                     'active' => ['dashboard', 'admin.dashboard', 'detective.dashboard']],
+                ];
 
-                    @if (auth()->user()->role === 'detective')
+                if (auth()->user()->role === 'admin') {
+                    $menu = array_merge($menu, [
+                        ['label' => 'Case Management', 'route' => 'admin.cases.index', 'active' => 'admin.cases.*'],
+                        ['label' => 'Genres', 'route' => 'admin.genres.index', 'active' => 'admin.genres.*'],
+                        ['label' => 'Characters', 'route' => 'admin.characters.index', 'active' => 'admin.characters.*'],
+                        ['label' => 'Evidence', 'route' => 'admin.evidences.index', 'active' => 'admin.evidences.*'],
+                        ['label' => 'Clues', 'route' => 'admin.clues.index', 'active' => 'admin.clues.*'],
+                        ['label' => 'Hints', 'route' => 'admin.hints.index', 'active' => 'admin.hints.*'],
+                        ['label' => 'Motive Options', 'route' => 'admin.motive-options.index', 'active' => 'admin.motive-options.*'],
+                        ['label' => 'Solutions', 'route' => 'admin.solutions.index', 'active' => 'admin.solutions.*'],
+                    ]);
+                }
 
-                        <x-nav-link
-                            :href="route('detective.cases.index')"
-                            :active="request()->routeIs('detective.cases.*')">
-                            Case Archive
-                        </x-nav-link>
+                if (auth()->user()->role === 'detective') {
+                    $menu = array_merge($menu, [
+                        ['label' => 'Case Archive', 'route' => 'detective.cases.index', 'active' => 'detective.cases.*'],
+                        ['label' => 'Investigation History', 'route' => 'detective.investigations.index', 'active' => 'detective.investigations.*'],
+                    ]);
+                }
+            @endphp
 
-                        <x-nav-link
-                            :href="route('detective.investigations.index')"
-                            :active="request()->routeIs('detective.investigations.*')">
-                            Investigation History
-                        </x-nav-link>
+            @foreach ($menu as $item)
+                @php
+                    $isActive = request()->routeIs(...(array) $item['active']);
+                @endphp
 
-                    @endif
+                <a href="{{ route($item['route']) }}"
+                   @if($isActive) aria-current="page" @endif
+                   class="block border-l-2 px-3 py-3 text-sm font-medium transition
+                          {{ $isActive
+                              ? 'border-[#C6A76A] bg-[#1B2839] text-[#E8EDF4]'
+                              : 'border-transparent text-[#94A3B8] hover:bg-[#1B2839] hover:text-[#E8EDF4]' }}">
+                    {{ $item['label'] }}
+                </a>
+            @endforeach
+        </div>
 
+        {{-- Profile & Logout --}}
+        <div class="mt-auto border-t border-[#29374A] p-4">
+            <div class="mb-3 px-2">
+                <div class="text-sm font-semibold text-[#E8EDF4]">
+                    {{ auth()->user()->name }}
+                </div>
+                <div class="text-xs text-[#94A3B8]">
+                    {{ ucfirst(auth()->user()->role) }}
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <a href="{{ route('profile.edit') }}"
+               class="block px-2 py-2 text-sm text-[#94A3B8] hover:text-[#C6A76A]">
+                Profile
+            </a>
 
-                <x-dropdown align="right" width="48">
-
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4"
-                                     xmlns="http://www.w3.org/2000/svg"
-                                     viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd"
-                                          d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                          clip-rule="evenodd" />
-                                </svg>
-                            </div>
-
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link
-                                :href="route('logout')"
-                                onclick="event.preventDefault(); this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-
-                    </x-slot>
-
-                </x-dropdown>
-            </div>
-
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-
-                <button
-                    @click="open = ! open"
-                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-
-                    <svg class="h-6 w-6"
-                         stroke="currentColor"
-                         fill="none"
-                         viewBox="0 0 24 24">
-
-                        <path :class="{'hidden': open, 'inline-flex': ! open }"
-                              class="inline-flex"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M4 6h16M4 12h16M4 18h16" />
-
-                        <path :class="{'hidden': ! open, 'inline-flex': open }"
-                              class="hidden"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M6 18L18 6M6 6l12 12" />
-
-                    </svg>
-
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                        class="w-full px-2 py-2 text-left text-sm text-[#94A3B8] hover:text-[#C6A76A]">
+                    Log out
                 </button>
-            </div>
-
+            </form>
         </div>
     </div>
-
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}"
-         class="hidden sm:hidden">
-
-        <div class="pt-2 pb-3 space-y-1">
-
-            <x-responsive-nav-link
-                :href="route('dashboard')"
-                :active="request()->routeIs('dashboard', 'detective.dashboard', 'admin.dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-
-            @if (auth()->user()->role === 'detective')
-
-                <x-responsive-nav-link
-                    :href="route('detective.cases.index')"
-                    :active="request()->routeIs('detective.cases.*')">
-                    Case Archive
-                </x-responsive-nav-link>
-
-                <x-responsive-nav-link
-                    :href="route('detective.investigations.index')"
-                    :active="request()->routeIs('detective.investigations.*')">
-                    Investigation History
-                </x-responsive-nav-link>
-
-            @endif
-
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-
-            <div class="px-4">
-
-                <div class="font-medium text-base text-gray-800">
-                    {{ Auth::user()->name }}
-                </div>
-
-                <div class="font-medium text-sm text-gray-500">
-                    {{ Auth::user()->email }}
-                </div>
-
-            </div>
-
-            <div class="mt-3 space-y-1">
-
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link
-                        :href="route('logout')"
-                        onclick="event.preventDefault(); this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-
-            </div>
-        </div>
-    </div>
-
 </nav>

@@ -62,8 +62,40 @@ Route::middleware(['auth', 'verified', 'role:detective'])
     ->name('detective.')
     ->group(function () {
         Route::get('/dashboard', function () {
-            return view('dashboard');
-        })->name('dashboard');
+
+    $activeInvestigation = \App\Models\Investigation::query()
+        ->where('user_id', auth()->id())
+        ->where('status', 'in_progress')
+        ->with('caseFile.genre')
+        ->withCount([
+            'discoveries as discovered_evidence_count' => function ($query) {
+                $query->whereNotNull('evidence_id');
+            },
+        ])
+        ->latest('id')
+        ->first();
+
+    $recentInvestigations = \App\Models\Investigation::query()
+        ->where('user_id', auth()->id())
+        ->with(['caseFile.genre', 'submissions'])
+        ->withCount([
+            'discoveries as discovered_evidence_count' => function ($query) {
+                $query->whereNotNull('evidence_id');
+            },
+        ])
+        ->when($activeInvestigation, function ($query) use ($activeInvestigation) {
+            $query->where('id', '!=', $activeInvestigation->id);
+        })
+        ->latest('id')
+        ->limit(3)
+        ->get();
+
+    return view('dashboard', compact(
+        'activeInvestigation',
+        'recentInvestigations'
+    ));
+
+})->name('dashboard');
 
         // Case Selection
         Route::get('/cases', [DetectiveCaseController::class, 'index'])

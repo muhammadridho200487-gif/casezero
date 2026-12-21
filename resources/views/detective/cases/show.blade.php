@@ -1,109 +1,139 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <p class="text-xs uppercase tracking-[0.3em] text-gray-500">
+            <p class="text-xs uppercase tracking-[0.3em] text-[#c6aa70]">
                 Investigation Archive / {{ $caseFile->case_code }}
             </p>
-            <h2 class="mt-2 text-2xl font-semibold text-gray-900">
+
+            <h2 class="mt-2 font-serif text-3xl text-[#f1ede4]">
                 {{ $caseFile->title }}
             </h2>
         </div>
     </x-slot>
 
-    <div class="py-10">
+    <div class="py-8">
         <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
 
+            {{-- Back Navigation --}}
             <a href="{{ route('detective.cases.index') }}"
-               class="text-sm text-gray-500 hover:text-gray-900">
+               class="inline-flex items-center text-sm text-[#9bafc2]
+                      transition hover:text-[#c6aa70]">
                 &larr; Back to Case Archive
             </a>
 
-            <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+            {{-- Case Briefing --}}
+            <section class="border border-[#304052] bg-[#172330] p-6 sm:p-8">
+
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <span class="font-mono text-sm text-gray-500">
+                    <span class="font-mono text-sm text-[#c6aa70]">
                         {{ $caseFile->case_code }}
                     </span>
 
-                    <span class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600">
+                    <span class="border border-[#405164] px-3 py-1
+                                 text-xs text-[#aabccc]">
                         {{ ucfirst($caseFile->difficulty) }}
                     </span>
                 </div>
 
-                <p class="mt-6 text-xs uppercase tracking-[0.25em] text-amber-700">
-                    {{ $caseFile->genre?->name }}
+                <p class="mt-6 text-xs uppercase tracking-[0.25em]
+                          text-[#c6aa70]">
+                    {{ $caseFile->genre?->name ?? 'Unclassified' }}
                 </p>
 
-                <h1 class="mt-2 text-3xl font-semibold text-gray-900">
+                <h1 class="mt-3 font-serif text-3xl text-[#f1ede4]">
                     {{ $caseFile->title }}
                 </h1>
 
-                <p class="mt-2 text-sm italic text-gray-500">
+                <p class="mt-2 text-sm italic text-[#9bafc2]">
                     {{ $caseFile->tagline }}
                 </p>
 
-                <div class="mt-8 border-t border-gray-100 pt-6">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                <div class="mt-8 border-t border-[#304052] pt-6">
+                    <h3 class="text-xs font-semibold uppercase
+                               tracking-[0.25em] text-[#c6aa70]">
                         Case Briefing
                     </h3>
 
-                    <p class="mt-3 whitespace-pre-line text-sm leading-7 text-gray-700">
-                        {{ $caseFile->briefing }}
-                    </p>
+                    <div class="mt-4 border-l-2 border-[#c6aa70]
+                                bg-[#1c2937] p-5">
+                        <p class="whitespace-pre-line text-sm leading-7
+                                  text-[#d5dce4]">
+                            {{ $caseFile->briefing }}
+                        </p>
+                    </div>
                 </div>
 
                 @if ($caseFile->chronology)
-                    <div class="mt-8 border-t border-gray-100 pt-6">
-                        <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-500">
+                    <div class="mt-8 border-t border-[#304052] pt-6">
+                        <h3 class="text-xs font-semibold uppercase
+                                   tracking-[0.25em] text-[#c6aa70]">
                             Initial Chronology
                         </h3>
 
-                        <p class="mt-3 whitespace-pre-line text-sm leading-7 text-gray-700">
+                        <p class="mt-4 whitespace-pre-line text-sm
+                                  leading-7 text-[#d5dce4]">
                             {{ $caseFile->chronology }}
                         </p>
                     </div>
                 @endif
+
             </section>
 
-            <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-                <h3 class="text-lg font-semibold text-gray-900">
-                    Persons of Interest
-                </h3>
+            {{-- Persons of Interest --}}
+            <section class="border border-[#304052] bg-[#172330] p-6 sm:p-8">
 
-                <p class="mt-1 text-sm text-gray-500">
-                    Individu yang memiliki keterkaitan dengan kasus ini.
+                <div class="flex items-center gap-4">
+                    <h3 class="text-xs font-semibold uppercase
+                               tracking-[0.25em] text-[#c6aa70]">
+                        Persons of Interest
+                    </h3>
+
+                    <div class="h-px flex-1 bg-[#304052]"></div>
+                </div>
+
+                <p class="mt-3 text-sm text-[#9bafc2]">
+                    Individuals connected to this investigation.
                 </p>
 
-                <div class="mt-5 grid gap-4 md:grid-cols-2">
-                    @foreach ($caseFile->characters as $character)
-                        <div class="rounded-lg border border-gray-200 p-4">
-                            <h4 class="font-semibold text-gray-900">
-                                {{ $character->name }}
-                            </h4>
+                <div class="mt-6 grid gap-4 md:grid-cols-2">
 
-                            <p class="mt-1 text-xs uppercase tracking-wider text-amber-700">
+                    @foreach ($caseFile->characters as $character)
+                        <div class="border border-[#304052]
+                                    bg-[#1c2937] p-5">
+
+                            <p class="text-xs uppercase tracking-wider
+                                      text-[#c6aa70]">
                                 {{ $character->role }}
                             </p>
 
-                            <p class="mt-3 text-sm leading-6 text-gray-600">
+                            <h4 class="mt-2 font-serif text-xl text-[#f1ede4]">
+                                {{ $character->name }}
+                            </h4>
+
+                            <p class="mt-3 text-sm leading-6 text-[#9bafc2]">
                                 {{ $character->profile }}
                             </p>
+
                         </div>
                     @endforeach
+
                 </div>
             </section>
 
-            <section class="rounded-xl border border-gray-200 bg-gray-900 p-6 text-white shadow-sm sm:p-8">
-                <p class="text-xs uppercase tracking-[0.25em] text-amber-300">
+            {{-- Begin Investigation --}}
+            <section class="border border-[#405164] bg-[#1c2937] p-6 sm:p-8">
+
+                <p class="text-xs uppercase tracking-[0.25em] text-[#c6aa70]">
                     Begin Investigation
                 </p>
 
-                <h3 class="mt-3 text-xl font-semibold">
-                    Are you ready to investigate?
+                <h3 class="mt-3 font-serif text-2xl text-[#f1ede4]">
+                    Ready to investigate?
                 </h3>
 
-                <p class="mt-2 text-sm leading-6 text-gray-300">
-                    Mulai penyelidikan untuk mengakses evidence, clue,
-                    dan informasi investigasi lainnya.
+                <p class="mt-2 max-w-2xl text-sm leading-6 text-[#9bafc2]">
+                    Access evidence, discover clues, and examine the
+                    information needed to reach your conclusion.
                 </p>
 
                 <form action="{{ route('detective.cases.start', $caseFile) }}"
@@ -112,10 +142,13 @@
                     @csrf
 
                     <button type="submit"
-                            class="rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-gray-950 transition hover:bg-amber-400">
-                        Start / Continue Investigation
+                            class="bg-[#c6aa70] px-6 py-3 text-sm
+                                   font-semibold text-[#111923] transition
+                                   hover:bg-[#ddc18a]">
+                        Start / Continue Investigation &rarr;
                     </button>
                 </form>
+
             </section>
 
         </div>

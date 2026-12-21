@@ -1,31 +1,46 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-[#f1ede4] leading-tight">
             Investigation History
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-8 sm:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <div class="bg-white shadow-sm rounded-lg p-6">
+            {{-- Page Header --}}
+            <div class="mb-8 flex flex-col sm:flex-row
+                        sm:items-center sm:justify-between gap-5">
 
-                <div class="flex justify-between items-center mb-6">
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900">
-                            Investigation History
-                        </h1>
+                <div>
+                    <p class="text-xs uppercase tracking-[0.3em]
+                              text-[#c6aa70] mb-2">
+                        Detective Records
+                    </p>
 
-                        <p class="text-gray-600 mt-1">
-                            Review your previous investigations and continue active cases.
-                        </p>
-                    </div>
+                    <h1 class="font-serif text-3xl sm:text-4xl
+                               font-semibold text-[#f1ede4]">
+                        Investigation History
+                    </h1>
 
-                    <a href="{{ route('detective.cases.index') }}"
-                       class="bg-gray-800 text-white px-4 py-2 rounded-lg">
-                        Case Archive
-                    </a>
+                    <p class="text-sm text-[#9bafc2] mt-2">
+                        Review your previous investigations and continue active cases.
+                    </p>
                 </div>
+
+                <a href="{{ route('detective.cases.index') }}"
+                   class="inline-flex items-center justify-center
+                          rounded-lg border border-[#c6aa70]/50
+                          px-5 py-2.5 text-sm font-medium
+                          text-[#c6aa70] transition
+                          hover:bg-[#c6aa70] hover:text-[#111923]">
+                    Case Archive
+                </a>
+
+            </div>
+
+            {{-- Investigation Records --}}
+            <div class="space-y-5">
 
                 @forelse ($investigations as $investigation)
 
@@ -33,82 +48,140 @@
                         $submission = $investigation->submissions->first();
                     @endphp
 
-                    <div class="border border-gray-300 rounded-lg p-5 mb-4">
+                    <div class="rounded-xl border border-[#304052]
+                                bg-[#172330] p-5 sm:p-6
+                                shadow-lg shadow-black/10">
 
-                        <div class="flex flex-wrap justify-between items-start gap-3">
+                        <div class="flex flex-wrap items-start
+                                    justify-between gap-4">
 
                             <div>
-                                <p class="text-sm text-gray-500">
+                                <p class="text-xs font-medium
+                                          tracking-[0.2em] uppercase
+                                          text-[#c6aa70]">
                                     {{ $investigation->caseFile->case_code }}
                                 </p>
 
-                                <h2 class="text-xl font-bold text-gray-900">
+                                <h2 class="mt-2 font-serif text-2xl
+                                           font-semibold text-[#f1ede4]">
                                     {{ $investigation->caseFile->title }}
                                 </h2>
 
-                                <p class="text-sm text-gray-600">
+                                <p class="mt-1 text-sm text-[#9bafc2]">
                                     Genre:
                                     {{ $investigation->caseFile->genre?->name ?? '-' }}
                                 </p>
                             </div>
 
+                            {{-- Investigation Status --}}
                             @if ($investigation->status === 'completed')
-                                <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">
+
+                                <span class="rounded-full border
+                                             border-emerald-500/30
+                                             bg-emerald-500/10
+                                             px-3 py-1 text-xs
+                                             font-medium text-emerald-400">
                                     Completed
                                 </span>
+
                             @elseif ($investigation->status === 'in_progress')
-                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">
+
+                                <span class="rounded-full border
+                                             border-[#c6aa70]/30
+                                             bg-[#c6aa70]/10
+                                             px-3 py-1 text-xs
+                                             font-medium text-[#c6aa70]">
                                     In Progress
                                 </span>
+
                             @else
-                                <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-sm">
+
+                                <span class="rounded-full border
+                                             border-[#304052]
+                                             bg-[#1c2937]
+                                             px-3 py-1 text-xs
+                                             font-medium text-[#9bafc2]">
                                     {{ ucfirst($investigation->status) }}
                                 </span>
+
                             @endif
 
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                        {{-- Investigation Information --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-3
+                                    gap-3 mt-5">
 
-                            <div>
-                                <p class="text-sm text-gray-500">Score</p>
+                            <div class="rounded-lg border border-[#304052]
+                                        bg-[#1c2937] p-4">
 
-                                <p class="font-semibold">
+                                <p class="text-xs uppercase tracking-wider
+                                          text-[#9bafc2]">
+                                    Score
+                                </p>
+
+                                <p class="mt-1 text-lg font-semibold
+                                          text-[#f1ede4]">
                                     {{ $submission ? $submission->score . '/100' : '-' }}
                                 </p>
+
                             </div>
 
-                            <div>
-                                <p class="text-sm text-gray-500">Hints Used</p>
+                            <div class="rounded-lg border border-[#304052]
+                                        bg-[#1c2937] p-4">
 
-                                <p class="font-semibold">
+                                <p class="text-xs uppercase tracking-wider
+                                          text-[#9bafc2]">
+                                    Hints Used
+                                </p>
+
+                                <p class="mt-1 text-lg font-semibold
+                                          text-[#f1ede4]">
                                     {{ $investigation->hints_used }}
                                 </p>
+
                             </div>
 
-                            <div>
-                                <p class="text-sm text-gray-500">Started At</p>
+                            <div class="rounded-lg border border-[#304052]
+                                        bg-[#1c2937] p-4">
 
-                                <p class="font-semibold">
+                                <p class="text-xs uppercase tracking-wider
+                                          text-[#9bafc2]">
+                                    Started At
+                                </p>
+
+                                <p class="mt-1 text-sm font-semibold
+                                          text-[#f1ede4]">
                                     {{ $investigation->started_at?->format('d M Y, H:i') ?? '-' }}
                                 </p>
+
                             </div>
 
                         </div>
 
-                        <div class="flex flex-wrap gap-2 mt-5">
+                        {{-- Actions --}}
+                        <div class="flex flex-wrap items-center gap-3
+                                    mt-5 pt-5 border-t border-[#304052]">
 
                             @if ($investigation->status === 'in_progress')
 
                                 <a href="{{ route('detective.investigations.show', $investigation) }}"
-                                   class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+                                   class="inline-flex items-center justify-center
+                                          rounded-lg bg-[#c6aa70]
+                                          px-5 py-2.5 text-sm font-semibold
+                                          text-[#111923] transition
+                                          hover:bg-[#dbc18b]">
                                     Continue Investigation
                                 </a>
 
                             @elseif ($investigation->status === 'completed')
 
                                 <a href="{{ route('detective.investigations.result', $investigation) }}"
-                                   class="bg-gray-800 text-white px-4 py-2 rounded-lg">
+                                   class="inline-flex items-center justify-center
+                                          rounded-lg bg-[#c6aa70]
+                                          px-5 py-2.5 text-sm font-semibold
+                                          text-[#111923] transition
+                                          hover:bg-[#dbc18b]">
                                     View Result
                                 </a>
 
@@ -119,7 +192,14 @@
                                         @csrf
 
                                         <button type="submit"
-                                                class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+                                                class="rounded-lg border
+                                                       border-[#304052]
+                                                       bg-[#1c2937]
+                                                       px-5 py-2.5 text-sm
+                                                       font-medium text-[#f1ede4]
+                                                       transition
+                                                       hover:border-[#c6aa70]
+                                                       hover:text-[#c6aa70]">
                                             Replay Case
                                         </button>
                                     </form>
@@ -134,22 +214,40 @@
 
                 @empty
 
-                    <div class="text-center py-10">
-                        <h3 class="text-lg font-semibold">
+                    <div class="rounded-xl border border-[#304052]
+                                bg-[#172330] px-6 py-12 text-center">
+
+                        <p class="text-xs uppercase tracking-[0.25em]
+                                  text-[#c6aa70]">
+                            Empty Record
+                        </p>
+
+                        <h3 class="mt-3 font-serif text-2xl
+                                   font-semibold text-[#f1ede4]">
                             No Investigation History
                         </h3>
 
-                        <p class="text-gray-500 mt-2">
+                        <p class="mt-2 text-sm text-[#9bafc2]">
                             Start investigating a case from the Case Archive.
                         </p>
+
+                        <a href="{{ route('detective.cases.index') }}"
+                           class="inline-flex mt-5 rounded-lg
+                                  bg-[#c6aa70] px-5 py-2.5
+                                  text-sm font-semibold text-[#111923]
+                                  transition hover:bg-[#dbc18b]">
+                            Explore Case Archive
+                        </a>
+
                     </div>
 
                 @endforelse
 
-                <div class="mt-6">
-                    {{ $investigations->links() }}
-                </div>
+            </div>
 
+            {{-- Pagination --}}
+            <div class="mt-6">
+                {{ $investigations->links() }}
             </div>
 
         </div>
